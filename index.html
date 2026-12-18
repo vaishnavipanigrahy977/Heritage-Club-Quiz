@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2d">
+  <title>Delhi Heritage Club — Inter-House Quiz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #101a2d;
+      --navy-soft: #1b2940;
+      --ink: #17243a;
+      --muted: #647086;
+      --line: #e5e9ef;
+      --paper: #fff;
+      --canvas: #f3f5f8;
+      --gold: #c99a42;
+      --gold-pale: #f8f0df;
+      --red: #d84b4b;
+      --green: #23845f;
+      --yellow: #d69a19;
+      --blue: #387bc1;
+      --shadow: 0 16px 38px rgba(20, 33, 54, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(201, 154, 66, .55);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      width: min(1600px, 100%);
+      height: 100%;
+      min-height: 0;
+      margin: 0 auto;
+      padding: 18px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      min-height: 55px;
+      padding: 7px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-radius: 13px;
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(230, 190, 111, .55);
+      border-radius: 13px;
+      color: #e6be6f;
+      background: rgba(255, 255, 255, .055);
+    }
+
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-copy { min-width: 0; }
+    .brand-title { margin: 0; font-size: 15px; font-weight: 780; letter-spacing: .025em; }
+    .brand-subtitle {
+      margin: 3px 0 0;
+      color: #aab5c5;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 14px; }
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 999px;
+      color: #d5deea;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #71c69c; }
+    .reset-link {
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 9px;
+      color: #e8edf4;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .07em;
+    }
+    .reset-link:hover { background: rgba(255,255,255,.08); }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .score-card {
+      --house-color: var(--red);
+      position: relative;
+      min-width: 0;
+      min-height: 79px;
+      padding: 12px 16px 12px 19px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 13px;
+      color: #fff;
+      background: linear-gradient(112deg, #1b2a43, #111b2e);
+      box-shadow: 0 7px 18px rgba(4, 12, 24, .16);
+    }
+    .score-card::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--house-color);
+      content: "";
+    }
+    .score-card[data-house="saptagiri"] { --house-color: var(--red); }
+    .score-card[data-house="vindhya"] { --house-color: var(--green); }
+    .score-card[data-house="aravalli"] { --house-color: var(--yellow); }
+    .score-card[data-house="neelgiri"] { --house-color: var(--blue); }
+    .score-card-main { min-width: 0; }
+    .score-card-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      overflow: hidden;
+      color: #f3f5f8;
+      font-size: 13px;
+      font-weight: 730;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .house-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--house-color); }
+    .score-card-status {
+      margin: 5px 0 0 17px;
+      color: #aeb8c7;
+      font-size: 10px;
+      font-weight: 560;
+    }
+    .score-number {
+      color: var(--house-color);
+      font-size: 30px;
+      font-weight: 820;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-number::after {
+      display: block;
+      margin-top: 4px;
+      color: #aeb8c7;
+      content: "POINTS";
+      font-size: 7px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-align: right;
+    }
+
+    .workspace {
+      min-height: 0;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(330px, .92fr);
+      gap: 16px;
+    }
+
+    .panel {
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid #e8ebf0;
+      border-radius: 17px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-panel {
+      padding: clamp(20px, 2.5vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: #9a7734;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .section-title {
+      margin: 7px 0 0;
+      color: var(--navy);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(23px, 2.5vw, 34px);
+      font-weight: 600;
+      letter-spacing: -.025em;
+      line-height: 1.15;
+    }
+    .section-copy {
+      max-width: 520px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .round-heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .question-card {
+      padding: clamp(17px, 2.1vw, 27px);
+      border: 1px solid #ece8df;
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 98% 0, rgba(201,154,66,.09), transparent 35%),
+        #fffdfa;
+    }
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+    .round-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 670;
+    }
+    .round-label .house-dot { width: 8px; height: 8px; }
+    .question-count {
+      color: #9299a5;
+      font-size: 10px;
+      font-weight: 760;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .question-site {
+      margin: 0 0 8px;
+      color: #9a7734;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .question-text {
+      margin: 0;
+      color: #1a2639;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(18px, 2vw, 25px);
+      font-weight: 600;
+      line-height: 1.42;
+    }
+    .intro-question { font-size: 21px; }
+    .ready-note {
+      margin: 14px 0 0;
+      color: #838c9b;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .question-footer {
+      display: grid;
+      grid-template-columns: minmax(120px, .7fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 17px;
+    }
+    .timer-box {
+      min-width: 0;
+      padding: 13px 15px;
+      border: 1px solid #e9edf2;
+      border-radius: 13px;
+      background: #f8f9fb;
+    }
+    .timer-label {
+      margin: 0 0 3px;
+      color: #7d8796;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .timer-value {
+      color: var(--navy);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 780;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+    }
+    .timer-value.is-urgent { color: #d13d42; }
+    .timer-track { height: 3px; margin-top: 9px; overflow: hidden; border-radius: 9px; background: #e4e8ee; }
+    .timer-fill { width: 100%; height: 100%; border-radius: inherit; background: var(--gold); transition: width .15s linear; }
+    .timer-fill.is-urgent { background: #d13d42; }
+
+    .action-stack { min-width: 0; }
+    .primary-button, .secondary-button, .danger-button {
+      min-height: 46px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 820;
+      letter-spacing: .085em;
+      text-align: center;
+      text-transform: uppercase;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .primary-button {
+      width: 100%;
+      color: #fff;
+      background: var(--navy);
+      box-shadow: 0 7px 15px rgba(16, 26, 45, .16);
+    }
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); background: #1a2942; box-shadow: 0 10px 18px rgba(16, 26, 45, .2); }
+    .primary-button:disabled { opacity: .43; cursor: not-allowed; box-shadow: none; }
+    .secondary-button { color: var(--navy); background: #edf0f4; }
+    .secondary-button:hover { background: #e3e8ef; }
+    .danger-button { color: #fff; background: #b83b42; }
+    .danger-button:hover { background: #a62f36; }
+    .play-icon { font-size: 13px; }
+    .action-hint { margin: 8px 0 0; color: #828b99; font-size: 10px; line-height: 1.45; }
+
+    .answer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .active-question-card .answer-list { margin-top: 17px; }
+    .answer-option {
+      min-width: 0;
+      min-height: 47px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #e5e9ef;
+      border-radius: 11px;
+      color: #334054;
+      background: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.35;
+      text-align: left;
+      transition: border-color .12s ease, background .12s ease, transform .12s ease;
+    }
+    .answer-option:hover:not(:disabled) { transform: translateY(-1px); border-color: #c9a458; background: #fffcf5; }
+    .answer-option:disabled { cursor: default; }
+    .answer-key {
+      width: 23px;
+      height: 23px;
+      flex: 0 0 23px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      color: #717c8d;
+      background: #f0f2f5;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .answer-option.is-correct { border-color: #79b89a; color: #176140; background: #f0faf4; }
+    .answer-option.is-correct .answer-key { color: #fff; background: #28875f; }
+    .answer-option.is-wrong { border-color: #e0a1a1; color: #a13c3e; background: #fff6f5; }
+    .answer-option.is-wrong .answer-key { color: #fff; background: #c85252; }
+    .answer-option.is-dim { color: #939ba8; background: #f9fafb; }
+    .feedback-box {
+      margin-top: 11px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #4a596e;
+      background: #f3f5f8;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .feedback-box strong { color: #26364e; }
+    .feedback-box.is-correct { color: #176140; background: #eff8f2; }
+    .feedback-box.is-wrong, .feedback-box.is-timeout { color: #8d393b; background: #fff3f2; }
+    .feedback-answer { display: block; margin-top: 2px; font-weight: 750; }
+    .next-button { width: 100%; margin-top: 10px; }
+
+    .side-panel { padding: 22px; display: flex; flex-direction: column; }
+    .side-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #edf0f4;
+    }
+    .side-title {
+      margin: 5px 0 0;
+      color: var(--navy);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 600;
+    }
+    .side-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .side-count {
+      min-width: 42px;
+      height: 42px;
+      padding: 0 8px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #9a7734;
+      background: var(--gold-pale);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .side-content { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+    .house-picker {
+      min-height: 0;
+      flex: 1;
+      padding-top: 15px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(76px, 1fr);
+      gap: 10px;
+    }
+    .house-select {
+      --house-color: var(--red);
+      min-width: 0;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #e6eaf0;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .12s ease, background .12s ease, transform .12s ease;
+    }
+    .house-select[data-house="saptagiri"] { --house-color: var(--red); }
+    .house-select[data-house="vindhya"] { --house-color: var(--green); }
+    .house-select[data-house="aravalli"] { --house-color: var(--yellow); }
+    .house-select[data-house="neelgiri"] { --house-color: var(--blue); }
+    .house-select:hover { transform: translateY(-1px); border-color: var(--house-color); background: color-mix(in srgb, var(--house-color) 4%, white); }
+    .house-select .house-dot { width: 11px; height: 11px; flex: 0 0 11px; }
+    .house-select-copy { min-width: 0; }
+    .house-select-name { display: block; overflow: hidden; font-size: 11px; font-weight: 760; text-overflow: ellipsis; white-space: nowrap; }
+    .house-select-label { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; font-weight: 650; letter-spacing: .08em; }
+    .picker-note { margin: 12px 0 0; color: #8790a0; font-size: 10px; line-height: 1.5; }
+
+    .setup-card { padding: 18px 0 0; }
+    .setup-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .team-count-display {
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      color: var(--navy);
+    }
+    .team-count-number { font-family: Georgia, "Times New Roman", serif; font-size: 40px; line-height: 1; }
+    .team-count-unit { color: var(--muted); font-size: 12px; }
+    .team-slider { width: 100%; margin: 10px 0 0; accent-color: var(--gold); cursor: pointer; }
+    .range-labels { display: flex; justify-content: space-between; color: #8b94a2; font-size: 10px; }
+    .setup-actions { display: grid; grid-template-columns: .8fr 1.2fr; gap: 9px; margin-top: 20px; }
+    .setup-actions button { min-height: 42px; font-size: 10px; }
+
+    .round-status-pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #256c4e;
+      background: #eaf6ef;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+    .round-progress-card {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid #e8ecf1;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #fff, #f8f9fb);
+    }
+    .round-progress-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      color: #788394;
+      font-size: 10px;
+      font-weight: 760;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .round-progress-count { color: var(--ink); font-size: 12px; font-weight: 820; letter-spacing: 0; white-space: nowrap; }
+    .round-progress-track { height: 8px; margin-top: 13px; overflow: hidden; border-radius: 20px; background: #e8ecf1; }
+    .round-progress-fill { height: 100%; border-radius: inherit; background: var(--house-color, var(--gold)); transition: width .2s ease; }
+    .round-progress-caption { margin: 9px 0 0; color: #7d8796; font-size: 10px; }
+    .current-team-card {
+      margin-top: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 13px;
+      color: var(--ink);
+      background: var(--house-tint, #f8f0df);
+    }
+    .current-team-number {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--house-color, var(--gold));
+      background: #fff;
+      font-size: 19px;
+      font-weight: 830;
+      font-variant-numeric: tabular-nums;
+    }
+    .current-team-label { display: block; color: #778194; font-size: 9px; font-weight: 780; letter-spacing: .1em; text-transform: uppercase; }
+    .current-team-name { display: block; margin-top: 3px; color: var(--navy); font-size: 14px; font-weight: 800; }
+    .round-complete-banner {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid #d5e9dd;
+      border-radius: 11px;
+      color: #216346;
+      background: #f1f9f4;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+    .complete-action { margin-top: auto; padding-top: 15px; }
+    .complete-action .primary-button { background: #9a7734; }
+    .complete-action .primary-button:hover { background: #836328; }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 14, 27, .7);
+      backdrop-filter: blur(5px);
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      position: relative;
+      width: min(520px, 100%);
+      max-height: min(90vh, 700px);
+      overflow: auto;
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 19px;
+      background: #fff;
+      box-shadow: 0 28px 80px rgba(0,0,0,.28);
+      animation: modal-in .18s ease-out;
+    }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
+    .modal-kicker { margin: 0; color: #9a7734; font-size: 10px; font-weight: 830; letter-spacing: .17em; text-transform: uppercase; }
+    .modal-title { margin: 8px 0 0; color: var(--navy); font-family: Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 600; }
+    .modal-copy { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .rules-modal { width: min(580px, 100%); }
+    .rules-list { margin: 17px 0 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+    .rules-list li {
+      padding: 9px 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-radius: 9px;
+      color: #435066;
+      background: #f5f7fa;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .rules-number {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      color: #9a7734;
+      background: var(--gold-pale);
+      font-size: 10px;
+      font-weight: 820;
+    }
+    .rules-list strong { color: #25334a; }
+    .rules-actions { margin-top: 16px; }
+    .rules-actions .primary-button { width: 100%; }
+    .results-list { margin: 19px 0 0; padding: 0; list-style: none; }
+    .result-row {
+      --house-color: var(--red);
+      min-height: 52px;
+      padding: 9px 11px;
+      display: grid;
+      grid-template-columns: 35px 1fr auto;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid #eef0f3;
+    }
+    .result-rank { color: #8a93a0; font-size: 11px; font-weight: 800; text-align: center; }
+    .result-house { display: flex; align-items: center; gap: 9px; color: #26344a; font-size: 12px; font-weight: 740; }
+    .result-house .house-dot { background: var(--house-color); }
+    .result-house-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .result-house-name { display: flex; align-items: center; gap: 7px; }
+    .result-team-names { color: #7a8493; font-size: 9px; font-weight: 650; line-height: 1.35; }
+    .result-points { color: var(--navy); font-size: 14px; font-weight: 810; font-variant-numeric: tabular-nums; }
+    .result-winner { margin-left: 1px; color: #c49336; font-size: 15px; }
+    .winner-announcement {
+      margin-top: 17px;
+      padding: 13px 15px;
+      border: 1px solid #f0dfb8;
+      border-radius: 12px;
+      color: #775921;
+      background: #fff9ec;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .modal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 19px; }
+    .modal-actions button { min-width: 140px; min-height: 43px; }
+    .confirm-modal { width: min(450px, 100%); }
+    .confirm-modal .modal-title { font-size: 25px; }
+    .confirm-modal .modal-actions { justify-content: flex-end; }
+    .confirm-modal .modal-actions button { min-width: 115px; }
+    .confetti {
+      position: fixed;
+      z-index: 11;
+      top: -12px;
+      width: 8px;
+      height: 13px;
+      pointer-events: none;
+      animation: confetti-fall 2.8s ease-in forwards;
+    }
+    @keyframes confetti-fall { to { transform: translate3d(var(--drift), 105vh, 0) rotate(650deg); opacity: .08; } }
+
+    @media (max-width: 960px) {
+      .app-shell { padding: 14px 17px 17px; gap: 12px; }
+      .workspace { grid-template-columns: minmax(0, 1.25fr) minmax(300px, .9fr); gap: 12px; }
+      .quiz-panel { padding: 21px; }
+      .side-panel { padding: 18px; }
+      .score-card { min-height: 69px; padding: 10px 11px; }
+      .score-card-name { font-size: 11px; }
+      .score-number { font-size: 22px; }
+    }
+
+    @media (max-width: 720px) {
+      html, body { height: auto; min-height: 100%; }
+      body { overflow: auto; }
+      .app-shell { min-height: 100vh; height: auto; padding: 13px; gap: 12px; }
+      .topbar { min-height: 48px; padding: 5px 8px; }
+      .brand-mark { width: 38px; height: 38px; flex-basis: 38px; }
+      .brand-title { font-size: 13px; }
+      .brand-subtitle { font-size: 9px; }
+      .offline-pill { display: none; }
+      .scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .score-card { min-height: 64px; }
+      .workspace { min-height: 0; grid-template-columns: minmax(0, 1fr); }
+      .quiz-panel { min-height: 455px; padding: 21px; }
+      .side-panel { min-height: 390px; }
+      .section-title { font-size: 27px; }
+      .question-text { font-size: 21px; }
+      .question-footer { grid-template-columns: minmax(100px, .65fr) minmax(0, 1fr); gap: 10px; }
+      .answer-list { gap: 7px; }
+      .answer-option { min-height: 48px; padding: 7px; font-size: 10px; }
+      .modal { padding: 23px 19px; }
+    }
+
+    @media (max-width: 390px) {
+      .topbar-actions { gap: 3px; }
+      .reset-link { padding: 8px 6px; font-size: 9px; }
+      .brand { gap: 9px; }
+      .question-footer { grid-template-columns: minmax(0, 1fr); }
+      .timer-box { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 9px; }
+      .timer-label { grid-column: 1; margin: 0; }
+      .timer-value { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+      .timer-track { grid-column: 1; margin-top: 2px; }
+      .house-picker { gap: 7px; }
+      .house-select { padding: 10px 8px; }
+      .house-select-name { font-size: 10px; }
+    }
+
+    @media (min-width: 520px) and (max-width: 720px) and (max-height: 560px) {
+      html, body { height: 100%; min-height: 0; }
+      body { overflow: hidden; }
+      .app-shell { height: 100%; min-height: 0; padding: 8px; gap: 7px; }
+      .topbar { min-height: 32px; gap: 8px; }
+      .topbar { padding: 4px 8px; border-radius: 9px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 29px; height: 29px; flex-basis: 29px; border-radius: 8px; }
+      .brand-mark svg { width: 19px; height: 19px; }
+      .brand-title { font-size: 11px; }
+      .brand-subtitle, .offline-pill { display: none; }
+      .reset-link { padding: 6px 7px; font-size: 8px; }
+      .scoreboard { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .score-card { min-height: 42px; padding: 6px 7px 6px 9px; border-radius: 9px; }
+      .score-card::before { width: 2px; }
+      .score-card-name { gap: 5px; font-size: 8px; }
+      .score-card-status { display: none; }
+      .score-card .house-dot { width: 7px; height: 7px; flex-basis: 7px; }
+      .score-number { font-size: 18px; }
+      .score-number::after { display: none; }
+      .workspace { min-height: 0; grid-template-columns: minmax(0, 1.18fr) minmax(0, .94fr); gap: 7px; }
+      .quiz-panel, .side-panel { min-height: 0; padding: 8px; border-radius: 12px; }
+      .quiz-panel { gap: 4px; }
+      .eyebrow { font-size: 8px; letter-spacing: .12em; }
+      .section-title { margin-top: 4px; font-size: 21px; }
+      .section-copy, .ready-note, .picker-note, .current-team-note { display: none; }
+      .question-card { padding: 8px; border-radius: 10px; }
+      .active-question-card { margin-top: 0; }
+      .active-question-card .answer-list { margin-top: 8px; }
+      .question-meta { margin-bottom: 5px; }
+      .round-label, .question-count { font-size: 8px; }
+      .question-site { margin-bottom: 4px; font-size: 8px; }
+      .question-text { font-size: 14px; line-height: 1.25; }
+      .intro-question { font-size: 14px; }
+      .question-footer { grid-template-columns: minmax(84px, .7fr) minmax(0, 1fr); gap: 7px; }
+      .timer-box { padding: 7px 8px; border-radius: 9px; }
+      .timer-label { margin-bottom: 2px; font-size: 7px; }
+      .timer-value { font-size: 22px; }
+      .timer-track { height: 2px; margin-top: 5px; }
+      .primary-button, .secondary-button, .danger-button { min-height: 35px; padding: 0 8px; border-radius: 8px; font-size: 8px; }
+      .action-hint { display: none; }
+      .answer-list { gap: 4px; }
+      .answer-option { min-height: 31px; padding: 4px 5px; gap: 4px; border-radius: 7px; font-size: 8px; }
+      .answer-key { width: 18px; height: 18px; flex-basis: 18px; border-radius: 5px; font-size: 8px; }
+      .feedback-box { margin-top: 4px; padding: 4px 6px; border-radius: 7px; font-size: 8px; }
+      .next-button { margin-top: 5px; }
+      .side-heading { gap: 7px; padding-bottom: 8px; }
+      .side-title { margin-top: 3px; font-size: 16px; }
+      .side-subtitle { margin-top: 3px; font-size: 8px; }
+      .side-count { min-width: 32px; height: 32px; padding: 0 5px; border-radius: 9px; font-size: 10px; }
+      .house-picker { padding-top: 8px; grid-auto-rows: minmax(55px, 64px); align-content: start; gap: 6px; }
+      .house-select { gap: 6px; padding: 7px; border-radius: 9px; }
+      .house-select .house-dot { width: 8px; height: 8px; flex-basis: 8px; }
+      .house-select-name { font-size: 9px; }
+      .house-select-label { margin-top: 3px; font-size: 7px; }
+      .round-progress-card { margin-top: 9px; padding: 10px; }
+      .round-progress-heading { font-size: 8px; }
+      .round-progress-count { font-size: 10px; }
+      .round-progress-track { height: 6px; margin-top: 8px; }
+      .round-progress-caption { margin-top: 6px; font-size: 8px; }
+      .current-team-card { margin-top: 8px; padding: 9px; gap: 8px; border-radius: 9px; }
+      .current-team-number { width: 32px; height: 32px; flex-basis: 32px; border-radius: 8px; font-size: 14px; }
+      .current-team-label { font-size: 7px; }
+      .current-team-name { font-size: 10px; }
+      .round-complete-banner { margin-top: 8px; padding: 8px; font-size: 9px; }
+      .complete-action { padding-top: 8px; }
+      .setup-card { padding-top: 10px; }
+      .setup-label { font-size: 9px; }
+      .team-count-display { margin: 8px 0 5px; }
+      .team-count-number { font-size: 30px; }
+      .team-count-unit { font-size: 10px; }
+      .team-slider { margin-top: 7px; }
+      .range-labels { font-size: 8px; }
+      .setup-actions { gap: 6px; margin-top: 12px; }
+      .setup-actions button { min-height: 34px; font-size: 8px; }
+      .modal { max-height: 92vh; padding: 17px; }
+      .modal-title { font-size: 22px; }
+      .modal-copy { display: none; }
+      .rules-list { margin-top: 9px; gap: 5px; }
+      .rules-list li { padding: 5px 7px; gap: 7px; border-radius: 7px; font-size: 8px; line-height: 1.35; }
+      .rules-number { width: 17px; height: 17px; flex-basis: 17px; border-radius: 5px; font-size: 8px; }
+      .rules-actions { margin-top: 8px; }
+      .rules-actions .primary-button { min-height: 34px; }
+      .result-row { min-height: 39px; padding: 5px 7px; }
+      .result-house { font-size: 10px; }
+      .result-team-names { font-size: 8px; }
+      .result-points, .result-rank { font-size: 10px; }
+      .winner-announcement { margin-top: 10px; padding: 8px; font-size: 9px; }
+      .modal-actions { gap: 6px; margin-top: 11px; }
+      .modal-actions button { min-width: 110px; min-height: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 25h22M8 25V14l8-6 8 6v11M12 25V16h8v9M5 14l11-8 11 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 5h2v3h-2z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <p class="brand-title">Delhi Heritage Club</p>
+          <p class="brand-subtitle">Inter-House Quiz Competition</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="offline-pill"><span class="offline-dot"></span>Ready to play offline</span>
+        <button class="reset-link" type="button" data-action="request-reset">RESET COMPETITION</button>
+      </div>
+    </header>
+
+    <section class="scoreboard" id="scoreboard" aria-label="House scoreboard"></section>
+
+    <main class="workspace">
+      <section class="panel quiz-panel" id="quiz-panel" aria-live="polite"></section>
+      <aside class="panel side-panel" id="side-panel" aria-live="polite"></aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="rules-modal" hidden>
+    <section class="modal rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" aria-describedby="rules-copy">
+      <p class="modal-kicker">Delhi Heritage Club · Inter-House Quiz</p>
+      <h2 class="modal-title" id="rules-title">Quiz rules</h2>
+      <p class="modal-copy" id="rules-copy">A quick guide for the quiz host and competing houses.</p>
+      <ol class="rules-list">
+        <li><span class="rules-number">1</span><span><strong>Choose a house and team count.</strong> Set 1–50 teams and confirm to prepare the round.</span></li>
+        <li><span class="rules-number">2</span><span><strong>One question for each team.</strong> The host presses <strong>PLAY</strong> to start that team's 30-second clock.</span></li>
+        <li><span class="rules-number">3</span><span><strong>Choose one of four answers.</strong> A correct answer earns 1 point; a wrong answer or timeout earns 0.</span></li>
+        <li><span class="rules-number">4</span><span><strong>Pass the turn to the next team.</strong> The correct answer appears after an answer or timeout.</span></li>
+        <li><span class="rules-number">5</span><span><strong>Finish every house round</strong> to reveal the final scoreboard and winners. Tied houses share first place.</span></li>
+      </ol>
+      <div class="modal-actions rules-actions">
+        <button class="primary-button" type="button" data-action="dismiss-rules">GOT IT — START THE QUIZ <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="results-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="results-title"></section>
+  </div>
+  <div class="modal-backdrop" id="reset-modal" hidden>
+    <section class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-copy">
+      <p class="modal-kicker">Please confirm</p>
+      <h2 class="modal-title" id="reset-title">Reset competition?</h2>
+      <p class="modal-copy" id="reset-copy">Are you sure you want to reset the entire competition? All house scores, team points, and progress will be permanently cleared.</p>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-action="cancel-reset">CANCEL</button>
+        <button class="danger-button" type="button" data-action="confirm-reset">YES, RESET</button>
+      </div>
+    </section>
+  </div>
+  <div id="celebration" aria-hidden="true"></div>
+
+  <script>
+    "use strict";
+
+    const HOUSE_DATA = [
+      { id: "saptagiri", name: "Saptagiri House", color: "#d84b4b", colorName: "RED" },
+      { id: "vindhya", name: "Vindhya House", color: "#23845f", colorName: "GREEN" },
+      { id: "aravalli", name: "Aravalli House", color: "#d69a19", colorName: "YELLOW" },
+      { id: "neelgiri", name: "Neelgiri House", color: "#387bc1", colorName: "BLUE" }
+    ];
+
+    const QUESTION_BANK = [
+      {
+        site: "Red Fort",
+        question: "Which Mughal emperor commissioned the Red Fort as his palace-fortress in Shahjahanabad?",
+        options: ["Akbar", "Shah Jahan", "Aurangzeb", "Humayun"],
+        answer: "Shah Jahan"
+      },
+      {
+        site: "Qutub Minar",
+        question: "Which ruler completed most of the Qutub Minar after Qutb al-Din Aibak began it?",
+        options: ["Iltutmish", "Alauddin Khalji", "Balban", "Firoz Shah Tughlaq"],
+        answer: "Iltutmish"
+      },
+      {
+        site: "Humayun's Tomb",
+        question: "Who commissioned Humayun's Tomb in memory of the Mughal emperor?",
+        options: ["Nur Jahan", "Hamida Banu Begum", "Jahanara Begum", "Mumtaz Mahal"],
+        answer: "Hamida Banu Begum"
+      },
+      {
+        site: "India Gate",
+        question: "Which conflict, beginning in 1914, is among those commemorated at India Gate?",
+        options: ["The First World War", "The Second World War", "The Anglo-Afghan War of 1919", "The Indian Rebellion of 1857"],
+        answer: "The First World War"
+      },
+      {
+        site: "Jantar Mantar",
+        question: "What was the main purpose of the instruments at Delhi's Jantar Mantar?",
+        options: ["Observing and measuring celestial movements", "Tracking monsoon rainfall", "Surveying city streets", "Keeping time with water clocks"],
+        answer: "Observing and measuring celestial movements"
+      },
+      {
+        site: "Purana Qila",
+        question: "Which ruler built the Qila-i-Kuhna Mosque inside Purana Qila?",
+        options: ["Sher Shah Suri", "Akbar", "Alauddin Khalji", "Ibrahim Lodi"],
+        answer: "Sher Shah Suri"
+      },
+      {
+        site: "Safdarjung's Tomb",
+        question: "Safdarjung's Tomb was built as the mausoleum of which eighteenth-century statesman?",
+        options: ["Safdarjung", "Asaf Jah I", "Mirza Ghalib", "Nizam-ul-Mulk"],
+        answer: "Safdarjung"
+      },
+      {
+        site: "Agrasen ki Baoli",
+        question: "According to tradition, to whom is Agrasen ki Baoli attributed?",
+        options: ["Maharaja Agrasen", "Raja Anangpal II", "Raja Bhoj", "Maharaja Suraj Mal"],
+        answer: "Maharaja Agrasen"
+      },
+      {
+        site: "Tughlaqabad Fort",
+        question: "Which ruler founded Tughlaqabad Fort and the Tughlaq dynasty?",
+        options: ["Ghiyasuddin Tughlaq", "Muhammad bin Tughlaq", "Firoz Shah Tughlaq", "Nasiruddin Mahmud Shah Tughlaq"],
+        answer: "Ghiyasuddin Tughlaq"
+      },
+      {
+        site: "Hauz Khas",
+        question: "Which Delhi Sultan first built the reservoir at Hauz Khas, later restored by Firoz Shah Tughlaq?",
+        options: ["Alauddin Khalji", "Qutb al-Din Aibak", "Balban", "Sikandar Lodi"],
+        answer: "Alauddin Khalji"
+      },
+      {
+        site: "Lodhi Garden",
+        question: "The tomb of Sultan Sikandar Lodi in Lodhi Garden belongs to which ruling dynasty?",
+        options: ["The Lodis", "The Mughals", "The Tughlaqs", "The Sayyids"],
+        answer: "The Lodis"
+      },
+      {
+        site: "Alai Darwaza",
+        question: "Which Sultan commissioned Alai Darwaza as a gateway to the Qutub complex?",
+        options: ["Alauddin Khalji", "Iltutmish", "Sher Shah Suri", "Firoz Shah Tughlaq"],
+        answer: "Alauddin Khalji"
+      },
+      {
+        site: "Quwwat-ul-Islam Mosque",
+        question: "Which ruler began construction of the Quwwat-ul-Islam Mosque in the Qutub complex?",
+        options: ["Qutb al-Din Aibak", "Iltutmish", "Alauddin Khalji", "Ghiyasuddin Tughlaq"],
+        answer: "Qutb al-Din Aibak"
+      },
+      {
+        site: "Firoz Shah Kotla",
+        question: "Firoz Shah brought the Ashokan pillar at Firoz Shah Kotla from which place in present-day Haryana?",
+        options: ["Topra", "Thanesar", "Panipat", "Rohtak"],
+        answer: "Topra"
+      },
+      {
+        site: "Isa Khan's Tomb",
+        question: "What is the distinctive plan shape of Isa Khan's Tomb at the Humayun's Tomb complex?",
+        options: ["Octagonal", "Circular", "Square", "Hexagonal"],
+        answer: "Octagonal"
+      },
+      {
+        site: "Jamali Kamali Mosque and Tomb",
+        question: "What two structures make up the Jamali Kamali complex in Mehrauli?",
+        options: ["A mosque and a tomb", "A palace and a garden pavilion", "A fort and a stepwell", "A madrasa and a caravanserai"],
+        answer: "A mosque and a tomb"
+      },
+      {
+        site: "Bara Gumbad",
+        question: "Bara Gumbad is located within which historic Delhi garden complex?",
+        options: ["Lodhi Garden", "Nehru Park", "Mehrauli Archaeological Park", "Sunder Nursery"],
+        answer: "Lodhi Garden"
+      },
+      {
+        site: "Shish Gumbad",
+        question: "Shish Gumbad is a monument from which dynasty's period in Delhi?",
+        options: ["Lodi", "Mughal", "Tughlaq", "Khalji"],
+        answer: "Lodi"
+      },
+      {
+        site: "Rajon ki Baoli",
+        question: "Rajon ki Baoli in Mehrauli is what kind of historic water structure?",
+        options: ["A stepwell", "A canal lock", "A stone aqueduct", "A covered reservoir"],
+        answer: "A stepwell"
+      },
+      {
+        site: "Adham Khan's Tomb",
+        question: "Which Mughal emperor ordered the construction of Adham Khan's Tomb?",
+        options: ["Akbar", "Babur", "Jahangir", "Shah Jahan"],
+        answer: "Akbar"
+      },
+      {
+        site: "Zafar Mahal",
+        question: "In which historic neighbourhood of Delhi is Zafar Mahal located?",
+        options: ["Mehrauli", "Shahjahanabad", "Tughlaqabad", "Nizamuddin"],
+        answer: "Mehrauli"
+      },
+      {
+        site: "Mutiny Memorial",
+        question: "The Mutiny Memorial, now called Ajitgarh, commemorates events of which uprising?",
+        options: ["The Indian Rebellion of 1857", "The Santhal Rebellion", "The First War of Maratha Independence", "The Jallianwala Bagh protests"],
+        answer: "The Indian Rebellion of 1857"
+      }
+    ];
+
+    const state = {
+      houses: HOUSE_DATA.map((house) => ({
+        ...house,
+        status: "available",
+        teams: [],
+        questions: []
+      })),
+      phase: "idle",
+      rulesOpen: true,
+      selectedHouseId: null,
+      activeHouseId: null,
+      currentTeamIndex: 0,
+      teamCount: 10,
+      answerIndex: null,
+      resultsOpen: false,
+      resetOpen: false,
+      timeRemaining: 30,
+      deadline: null,
+      timerId: null
+    };
+
+    const scoreboard = document.getElementById("scoreboard");
+    const quizPanel = document.getElementById("quiz-panel");
+    const sidePanel = document.getElementById("side-panel");
+    const rulesModal = document.getElementById("rules-modal");
+    const resultsModal = document.getElementById("results-modal");
+    const resetModal = document.getElementById("reset-modal");
+    const celebration = document.getElementById("celebration");
+
+    function getHouse(houseId) {
+      return state.houses.find((house) => house.id === houseId);
+    }
+
+    function houseScore(house) {
+      return house.teams.reduce((total, team) => total + team.points, 0);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function shuffled(items) {
+      const copy = items.slice();
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+      }
+      return copy;
+    }
+
+    function makeQuestionSequence(teamCount) {
+      const sequence = [];
+      while (sequence.length < teamCount) {
+        const cycle = shuffled(QUESTION_BANK);
+        const previousSite = sequence.length ? sequence[sequence.length - 1].site : null;
+        if (cycle.length > 1 && cycle[0].site === previousSite) {
+          const swapIndex = 1 + Math.floor(Math.random() * (cycle.length - 1));
+          [cycle[0], cycle[swapIndex]] = [cycle[swapIndex], cycle[0]];
+        }
+        sequence.push(...cycle.slice(0, Math.min(QUESTION_BANK.length, teamCount - sequence.length)));
+      }
+      return sequence.map((entry) => ({
+        site: entry.site,
+        question: entry.question,
+        answer: entry.answer,
+        options: shuffled(entry.options)
+      }));
+    }
+
+    function allHousesComplete() {
+      return state.houses.every((house) => house.status === "complete");
+    }
+
+    function renderScoreboard() {
+      scoreboard.innerHTML = state.houses.map((house) => {
+        const status = house.status === "complete"
+          ? `${house.teams.length} teams · Complete`
+          : house.status === "active"
+            ? `Round in progress · ${house.teams.length} teams`
+            : `${house.teams.length ? `${house.teams.length} teams` : "Ready to begin"}`;
+        return `
+          <article class="score-card" data-house="${house.id}" aria-label="${house.name}, ${houseScore(house)} points">
+            <div class="score-card-main">
+              <p class="score-card-name"><span class="house-dot"></span>${house.name}</p>
+              <p class="score-card-status">${status}</p>
+            </div>
+            <div class="score-number">${houseScore(house)}</div>
+          </article>`;
+      }).join("");
+    }
+
+    function renderQuizPanel() {
+      if (state.activeHouseId) {
+        const house = getHouse(state.activeHouseId);
+        const team = house.teams[state.currentTeamIndex];
+        const question = house.questions[state.currentTeamIndex];
+        const isPlaying = state.phase === "playing";
+        const isAnswered = state.phase === "answered";
+        const isTimedOut = state.phase === "timedout";
+        const locked = !isPlaying;
+        const answerFeedback = isAnswered || isTimedOut;
+        const correct = isAnswered && state.answerIndex !== null && question.options[state.answerIndex] === question.answer;
+        const feedbackClass = correct ? "is-correct" : isTimedOut ? "is-timeout" : "is-wrong";
+        const feedbackText = isTimedOut
+          ? "Time is up. The correct answer is:"
+          : correct
+            ? "Correct! This team earns 1 point."
+            : "Not quite. The correct answer is:";
+        const options = question.options.map((option, index) => {
+          let optionClass = "";
+          if (answerFeedback) {
+            if (option === question.answer) optionClass = "is-correct";
+            else if (index === state.answerIndex) optionClass = "is-wrong";
+            else optionClass = "is-dim";
+          }
+          return `<button type="button" class="answer-option ${optionClass}" data-action="answer" data-index="${index}" ${locked ? "disabled" : ""} aria-pressed="${state.answerIndex === index}">
+            <span class="answer-key">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(option)}</span>
+          </button>`;
+        }).join("");
+
+        quizPanel.innerHTML = `
+          <div class="round-heading">
+            <p class="eyebrow">House round · ${escapeHtml(house.colorName)} house</p>
+            <h1 class="section-title">${escapeHtml(house.name)}</h1>
+            <p class="section-copy">One question for each team. A correct answer earns one point; there is no penalty for a wrong answer.</p>
+          </div>
+          <div class="question-card active-question-card">
+              <div class="question-meta">
+                <span class="round-label"><span class="house-dot" style="background:${house.color}"></span>Team ${state.currentTeamIndex + 1} of ${house.teams.length}</span>
+                <span class="question-count">Question ${state.currentTeamIndex + 1}</span>
+              </div>
+              <p class="question-site">${escapeHtml(question.site)}</p>
+              <h2 class="question-text">${escapeHtml(question.question)}</h2>
+              ${state.phase === "ready" ? '<p class="ready-note">The clock stays stopped until the quiz host presses Play.</p>' : ""}
+              <div class="answer-list">${options}</div>
+              ${answerFeedback ? `<div class="feedback-box ${feedbackClass}" role="status">${feedbackText}<span class="feedback-answer">${escapeHtml(question.answer)}</span></div>` : ""}
+          </div>
+          <div class="question-footer">
+            <div class="timer-box" aria-label="Question timer">
+              <p class="timer-label">${isPlaying ? "Time remaining" : isTimedOut ? "Time is up" : "30 second clock"}</p>
+              <div class="timer-value ${state.timeRemaining <= 5 && isPlaying ? "is-urgent" : ""}" id="timer-value">${formatTime(state.timeRemaining)}</div>
+              <div class="timer-track"><div class="timer-fill ${state.timeRemaining <= 5 && isPlaying ? "is-urgent" : ""}" id="timer-fill" style="width:${(state.timeRemaining / 30) * 100}%"></div></div>
+            </div>
+            <div class="action-stack">
+              ${state.phase === "ready" ? `<button type="button" class="primary-button" data-action="play"><span class="play-icon">▶</span> PLAY</button><p class="action-hint">Starts a fresh 30-second timer for Team ${state.currentTeamIndex + 1}.</p>` : ""}
+              ${isPlaying ? `<div class="action-hint" role="status">Choose one answer before the clock reaches zero.</div>` : ""}
+              ${answerFeedback ? `<button type="button" class="primary-button next-button" data-action="next-team">${state.currentTeamIndex + 1 === house.teams.length ? "FINISH HOUSE ROUND" : "NEXT TEAM"} <span aria-hidden="true">→</span></button>` : ""}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.phase === "selecting") {
+        const house = getHouse(state.selectedHouseId);
+        quizPanel.innerHTML = `
+          <div>
+            <p class="eyebrow">Round setup</p>
+            <h1 class="section-title">Set up ${escapeHtml(house.name)}</h1>
+            <p class="section-copy">Choose the number of teams before the round begins. Confirming creates the roster; the question timer will remain stopped until you press Play.</p>
+          </div>
+          <div class="question-card">
+            <p class="question-site">How to play</p>
+            <h2 class="question-text intro-question">One turn per team. One point for each correct answer.</h2>
+            <p class="ready-note">Questions and answer choices are shuffled for this house. The host controls when each 30-second clock starts.</p>
+          </div>
+          <div class="question-footer">
+            <div class="timer-box"><p class="timer-label">Question clock</p><div class="timer-value">00:30</div><div class="timer-track"><div class="timer-fill"></div></div></div>
+            <p class="action-hint">No timer starts during setup. You can adjust the team count before confirming.</p>
+          </div>`;
+        return;
+      }
+
+      const completed = allHousesComplete();
+      quizPanel.innerHTML = `
+        <div>
+          <p class="eyebrow">${completed ? "All rounds complete" : "Welcome, quiz host"}</p>
+          <h1 class="section-title">${completed ? "A day of discovery." : "Delhi's stories. Your house's moment."}</h1>
+          <p class="section-copy">${completed
+            ? "Every house has finished its round. Review the final scoreboard to celebrate the winners."
+            : "Explore the people, places and ideas behind the capital. Select a house to set up its teams and begin the competition."}</p>
+        </div>
+        <div class="question-card">
+          <p class="question-site">${completed ? "Competition complete" : "The host is in control"}</p>
+          <h2 class="question-text intro-question">${completed
+            ? "The final results are ready to reveal."
+            : "Questions wait for you. The clock never starts on its own."}</h2>
+          <p class="ready-note">${completed
+            ? "The results button appears once all four house rounds are complete."
+            : "Each house receives one question per team from 22 Delhi heritage sites. Teams can earn one point for each correct answer."}</p>
+        </div>
+        <div class="question-footer">
+          <div class="timer-box"><p class="timer-label">Each question</p><div class="timer-value">00:30</div><div class="timer-track"><div class="timer-fill"></div></div></div>
+          <p class="action-hint">${completed ? "Open the final standings when you're ready." : "Choose any available house to set its team count."}</p>
+        </div>`;
+    }
+
+    function renderSidePanel() {
+      if (state.phase === "selecting") {
+        const house = getHouse(state.selectedHouseId);
+        sidePanel.innerHTML = `
+          <div class="side-heading">
+            <div><p class="eyebrow">House setup</p><h2 class="side-title">${escapeHtml(house.name)}</h2><p class="side-subtitle">Create its team roster</p></div>
+            <span class="side-count" style="color:${house.color};background:${house.color}15">${house.colorName}</span>
+          </div>
+          <div class="side-content">
+            <div class="setup-card">
+              <label class="setup-label" for="team-count">How many teams are competing?</label>
+              <div class="team-count-display"><span class="team-count-number" id="team-count-output">${state.teamCount}</span><span class="team-count-unit">teams</span></div>
+              <input class="team-slider" id="team-count" type="range" min="1" max="50" value="${state.teamCount}" aria-label="Number of teams" aria-valuetext="${state.teamCount} teams">
+              <div class="range-labels"><span>1 team</span><span>50 teams</span></div>
+              <div class="setup-actions">
+                <button type="button" class="secondary-button" data-action="cancel-house">CANCEL</button>
+                <button type="button" class="primary-button" data-action="confirm-house">CONFIRM TEAMS</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.activeHouseId) {
+        const house = getHouse(state.activeHouseId);
+        const completed = house.status === "complete";
+        const totalTeams = house.teams.length;
+        const turnIsComplete = state.phase === "answered" || state.phase === "timedout";
+        const completedTeams = completed ? totalTeams : state.currentTeamIndex + (turnIsComplete ? 1 : 0);
+        const progressValue = completed ? totalTeams : state.currentTeamIndex + 1;
+        sidePanel.innerHTML = `
+          <div class="side-heading">
+            <div><p class="eyebrow">${completed ? "Round complete" : "House round"}</p><h2 class="side-title">${escapeHtml(house.name)}</h2><p class="side-subtitle">${completed ? "Every team has had its turn." : `${totalTeams} teams · One question each`}</p></div>
+            <span class="round-status-pill" style="--house-color:${house.color};${completed ? "color:#687487;background:#eef0f4;" : ""}">${completed ? "DONE" : "LIVE"}</span>
+          </div>
+          <div class="side-content">
+            <div class="round-progress-card" style="--house-color:${house.color}" aria-label="Round progress">
+              <div class="round-progress-heading"><span>Round progress</span><span class="round-progress-count">${progressValue} / ${totalTeams} teams</span></div>
+              <div class="round-progress-track" role="progressbar" aria-label="Teams completed" aria-valuemin="0" aria-valuemax="${totalTeams}" aria-valuenow="${completedTeams}">
+                <div class="round-progress-fill" style="width:${completed ? 100 : Math.round((completedTeams / totalTeams) * 100)}%"></div>
+              </div>
+              <p class="round-progress-caption">${completed ? `${totalTeams} of ${totalTeams} teams finished` : `${completedTeams} completed · ${totalTeams - completedTeams} remaining`}</p>
+            </div>
+            ${completed ? "" : `<div class="current-team-card" style="--house-color:${house.color};--house-tint:${house.color}12">
+              <span class="current-team-number">${state.currentTeamIndex + 1}</span>
+              <span><span class="current-team-label">${turnIsComplete ? "Turn complete" : "Current team"}</span><span class="current-team-name">Team ${state.currentTeamIndex + 1}</span></span>
+            </div>`}
+            ${completed ? '<div class="round-complete-banner" role="status">House round complete. The remaining houses are now available.</div>' : ""}
+          </div>`;
+        return;
+      }
+
+      if (allHousesComplete()) {
+        sidePanel.innerHTML = `
+          <div class="side-heading"><div><p class="eyebrow">Final standings</p><h2 class="side-title">Competition complete</h2><p class="side-subtitle">All four house rounds are finished.</p></div><span class="side-count">✓</span></div>
+          <div class="side-content">
+            <div class="round-complete-banner">Every team has had its turn. Reveal the final rankings and celebrate the winning house.</div>
+            <div class="complete-action"><button type="button" class="primary-button" data-action="show-results">COMPLETE QUIZ <span aria-hidden="true">→</span></button></div>
+          </div>`;
+        return;
+      }
+
+      const availableHouses = state.houses.filter((house) => house.status === "available");
+      sidePanel.innerHTML = `
+        <div class="side-heading">
+          <div><p class="eyebrow">Choose a house</p><h2 class="side-title">Start a round</h2><p class="side-subtitle">Only houses that haven't played are shown.</p></div>
+          <span class="side-count">${availableHouses.length}</span>
+        </div>
+        <div class="side-content">
+          <div class="house-picker">${availableHouses.map((house) => `
+            <button type="button" class="house-select" data-action="select-house" data-house="${house.id}" aria-label="Set up ${house.name}, ${house.colorName}">
+              <span class="house-dot"></span>
+              <span class="house-select-copy"><span class="house-select-name">${house.name}</span><span class="house-select-label">${house.colorName} HOUSE · READY</span></span>
+            </button>`).join("")}</div>
+        </div>`;
+    }
+
+    function getWinners() {
+      const highScore = Math.max(...state.houses.map(houseScore));
+      return highScore > 0 ? state.houses.filter((house) => houseScore(house) === highScore) : [];
+    }
+
+    function getTopTeams(house) {
+      if (!house.teams.length) return [];
+      const highestScore = Math.max(...house.teams.map((team) => team.points));
+      return highestScore > 0 ? house.teams.filter((team) => team.points === highestScore) : [];
+    }
+
+    function renderResults() {
+      if (!state.resultsOpen || !allHousesComplete()) {
+        resultsModal.hidden = true;
+        return;
+      }
+      const winners = getWinners();
+      const winnerIds = new Set(winners.map((house) => house.id));
+      const sorted = state.houses.slice().sort((first, second) => houseScore(second) - houseScore(first));
+      const winnerNames = winners.length === 2
+        ? `${winners[0].name} and ${winners[1].name}`
+        : winners.length > 2
+          ? `${winners.slice(0, -1).map((house) => house.name).join(", ")}, and ${winners[winners.length - 1].name}`
+          : "";
+      const announcement = winners.length === 0
+        ? "No house scored a point, so there is no winner this time. Thank you to every team for taking part!"
+        : winners.length === 1
+          ? `${winners[0].name} wins with ${houseScore(winners[0])} ${houseScore(winners[0]) === 1 ? "point" : "points"}! Congratulations to every team for a wonderful competition.`
+          : `It's a tie! ${winnerNames} share first place. Congratulations to every team for a wonderful competition.`;
+      resultsModal.querySelector(".modal").innerHTML = `
+        <p class="modal-kicker">Delhi Heritage Club · Final standings</p>
+        <h2 class="modal-title" id="results-title">${winners.length ? "And the winners are…" : "A competition to remember"}</h2>
+        <p class="modal-copy">Four houses, four journeys through Delhi's heritage. Here are the final scores.</p>
+        <ol class="results-list">${sorted.map((house, index) => `
+          <li class="result-row" style="--house-color:${house.color}">
+            <span class="result-rank">${index + 1}</span>
+            <span class="result-house"><span class="house-dot"></span><span class="result-house-copy">
+              <span class="result-house-name">${house.name}${winnerIds.has(house.id) ? '<span class="result-winner" aria-label="Joint winner">♛</span>' : ""}</span>
+              ${winnerIds.has(house.id) ? `<span class="result-team-names">Top team${getTopTeams(house).length === 1 ? "" : "s"}: ${getTopTeams(house).map((team) => escapeHtml(team.name)).join(", ")}</span>` : ""}
+            </span></span>
+            <span class="result-points">${houseScore(house)} ${houseScore(house) === 1 ? "pt" : "pts"}</span>
+          </li>`).join("")}</ol>
+        <div class="winner-announcement" role="status">${announcement}</div>
+        <div class="modal-actions"><button type="button" class="secondary-button" data-action="close-results">CLOSE RESULTS</button><button type="button" class="danger-button" data-action="request-reset">RESET COMPETITION</button></div>`;
+      resultsModal.hidden = false;
+    }
+
+    function renderRulesModal() {
+      rulesModal.hidden = !state.rulesOpen;
+    }
+
+    function renderResetModal() {
+      resetModal.hidden = !state.resetOpen;
+    }
+
+    function render() {
+      renderScoreboard();
+      renderQuizPanel();
+      renderSidePanel();
+      renderRulesModal();
+      renderResults();
+      renderResetModal();
+      document.querySelector(".app-shell").inert = state.rulesOpen || state.resultsOpen || state.resetOpen;
+      document.body.style.background = "#101a2d";
+      document.querySelector(".app-shell").style.background = "var(--canvas)";
+    }
+
+    function formatTime(seconds) {
+      return `00:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function stopTimer() {
+      if (state.timerId !== null) {
+        window.clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      state.deadline = null;
+    }
+
+    function startTimer() {
+      if (state.phase !== "ready" || !state.activeHouseId) return;
+      stopTimer();
+      state.phase = "playing";
+      state.timeRemaining = 30;
+      state.deadline = Date.now() + 30000;
+      render();
+      window.setTimeout(() => {
+        if (state.rulesOpen) rulesModal.querySelector('[data-action="dismiss-rules"]').focus();
+      }, 0);
+      state.timerId = window.setInterval(() => {
+        const millisecondsLeft = Math.max(0, state.deadline - Date.now());
+        state.timeRemaining = Math.ceil(millisecondsLeft / 1000);
+        const timerValue = document.getElementById("timer-value");
+        const timerFill = document.getElementById("timer-fill");
+        if (timerValue) {
+          timerValue.textContent = formatTime(state.timeRemaining);
+          timerValue.classList.toggle("is-urgent", state.timeRemaining <= 5);
+        }
+        if (timerFill) {
+          timerFill.style.width = `${(millisecondsLeft / 30000) * 100}%`;
+          timerFill.classList.toggle("is-urgent", state.timeRemaining <= 5);
+        }
+        if (millisecondsLeft <= 0) {
+          stopTimer();
+          state.timeRemaining = 0;
+          state.phase = "timedout";
+          state.answerIndex = null;
+          render();
+        }
+      }, 100);
+    }
+
+    function selectAnswer(optionIndex) {
+      if (state.phase !== "playing" || !state.activeHouseId) return;
+      const house = getHouse(state.activeHouseId);
+      const question = house.questions[state.currentTeamIndex];
+      if (!question || optionIndex < 0 || optionIndex >= question.options.length) return;
+      stopTimer();
+      state.answerIndex = optionIndex;
+      state.phase = "answered";
+      if (question.options[optionIndex] === question.answer) {
+        house.teams[state.currentTeamIndex].points += 1;
+      }
+      render();
+    }
+
+    function advanceTeam() {
+      if ((state.phase !== "answered" && state.phase !== "timedout") || !state.activeHouseId) return;
+      stopTimer();
+      const house = getHouse(state.activeHouseId);
+      if (state.currentTeamIndex + 1 >= house.teams.length) {
+        house.status = "complete";
+        state.activeHouseId = null;
+        state.phase = "idle";
+        state.currentTeamIndex = 0;
+        state.answerIndex = null;
+        state.timeRemaining = 30;
+      } else {
+        state.currentTeamIndex += 1;
+        state.phase = "ready";
+        state.answerIndex = null;
+        state.timeRemaining = 30;
+      }
+      render();
+    }
+
+    function startHouse(houseId) {
+      if (state.phase !== "idle") return;
+      const house = getHouse(houseId);
+      if (!house || house.status !== "available") return;
+      state.selectedHouseId = houseId;
+      state.teamCount = 10;
+      state.phase = "selecting";
+      render();
+    }
+
+    function confirmHouse() {
+      if (state.phase !== "selecting" || !state.selectedHouseId) return;
+      const house = getHouse(state.selectedHouseId);
+      if (!house || house.status !== "available") return;
+      house.teams = Array.from({ length: state.teamCount }, (_, index) => ({
+        name: `Team ${index + 1}`,
+        points: 0
+      }));
+      house.questions = makeQuestionSequence(state.teamCount);
+      house.status = "active";
+      state.activeHouseId = house.id;
+      state.selectedHouseId = null;
+      state.currentTeamIndex = 0;
+      state.answerIndex = null;
+      state.timeRemaining = 30;
+      state.phase = "ready";
+      render();
+    }
+
+    function cancelHouseSetup() {
+      if (state.phase !== "selecting") return;
+      state.selectedHouseId = null;
+      state.phase = "idle";
+      render();
+    }
+
+    function spawnConfetti() {
+      celebration.replaceChildren();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#d84b4b", "#23845f", "#d69a19", "#387bc1", "#e6be6f"];
+      for (let index = 0; index < 38; index += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[index % colors.length];
+        piece.style.animationDelay = `${Math.random() * .65}s`;
+        piece.style.setProperty("--drift", `${Math.round(Math.random() * 150 - 75)}px`);
+        celebration.append(piece);
+      }
+      window.setTimeout(() => celebration.replaceChildren(), 3600);
+    }
+
+    function showResults() {
+      if (!allHousesComplete()) return;
+      state.resultsOpen = true;
+      render();
+      spawnConfetti();
+    }
+
+    function requestReset() {
+      state.resetOpen = true;
+      renderResetModal();
+    }
+
+    function resetCompetition() {
+      stopTimer();
+      state.houses = HOUSE_DATA.map((house) => ({
+        ...house,
+        status: "available",
+        teams: [],
+        questions: []
+      }));
+      state.phase = "idle";
+      state.selectedHouseId = null;
+      state.activeHouseId = null;
+      state.currentTeamIndex = 0;
+      state.teamCount = 10;
+      state.answerIndex = null;
+      state.resultsOpen = false;
+      state.resetOpen = false;
+      state.timeRemaining = 30;
+      state.deadline = null;
+      celebration.replaceChildren();
+      render();
+    }
+
+    document.addEventListener("input", (event) => {
+      if (event.target.id !== "team-count" || state.phase !== "selecting") return;
+      const value = Number(event.target.value);
+      if (!Number.isInteger(value) || value < 1 || value > 50) return;
+      state.teamCount = value;
+      const output = document.getElementById("team-count-output");
+      if (output) output.textContent = String(value);
+      event.target.setAttribute("aria-valuetext", `${value} teams`);
+    });
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || button.disabled) return;
+      const action = button.dataset.action;
+      if (action === "dismiss-rules") {
+        state.rulesOpen = false;
+        render();
+        const firstHouse = sidePanel.querySelector('[data-action="select-house"]');
+        if (firstHouse) firstHouse.focus();
+      } else if (action === "select-house") startHouse(button.dataset.house);
+      else if (action === "cancel-house") cancelHouseSetup();
+      else if (action === "confirm-house") confirmHouse();
+      else if (action === "play") startTimer();
+      else if (action === "answer") selectAnswer(Number(button.dataset.index));
+      else if (action === "next-team") advanceTeam();
+      else if (action === "show-results") showResults();
+      else if (action === "close-results") {
+        state.resultsOpen = false;
+        render();
+      } else if (action === "request-reset") requestReset();
+      else if (action === "cancel-reset") {
+        state.resetOpen = false;
+        renderResetModal();
+      } else if (action === "confirm-reset") resetCompetition();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (state.rulesOpen && event.key === "Escape") {
+        event.preventDefault();
+      } else if (state.rulesOpen && event.key === "Tab") {
+        const focusable = [...rulesModal.querySelectorAll("button:not(:disabled)")];
+        if (focusable.length) {
+          event.preventDefault();
+          focusable[0].focus();
+        }
+      } else if (event.key === "Escape" && state.resetOpen) {
+        state.resetOpen = false;
+        renderResetModal();
+      } else if (event.key === "Escape" && state.resultsOpen) {
+        state.resultsOpen = false;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

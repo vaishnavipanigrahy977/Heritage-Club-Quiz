@@ -9,6 +9,13 @@ installation, account, internet connection, or external service.
 Open `index.html` in a modern web browser. The quiz and its questions are
 contained in that file and work offline.
 
+## Deploy on Render
+
+The repository includes a `Dockerfile` for a Render Docker Web Service. Keep
+the service's Dockerfile path set to `./Dockerfile` and its build context at
+the repository root. The container serves the single-page quiz with Nginx on
+Render's `PORT` (default `10000`).
+
 ## Houses
 
 | House | Colour |
